@@ -20,33 +20,33 @@ func NewWriter(output string) *Writer {
 }
 
 func (w *Writer) Write(vdv452 *vdv452parser.VDV452) error {
-	w.writeValidity(vdv452, w.Outpath + "/BASIS_VER_GUELTIGKEIT.x10")
-	w.writeBaseVersions(vdv452, w.Outpath + "/MENGE_BASIS_VERSIONEN.x10")
+	w.writeValidity(vdv452, w.Outpath + "/basis_ver_gueltigkeit.x10")
+	w.writeBaseVersions(vdv452, w.Outpath + "/menge_basis_versionen.x10")
 
-	w.writePeriod(vdv452, w.Outpath + "/FIRMENKALENDER.x10")
-	w.writeDayTypes(vdv452, w.Outpath + "/MENGE_TAGESART.x10")
+	w.writePeriod(vdv452, w.Outpath + "/firmenkalender.x10")
+	w.writeDayTypes(vdv452, w.Outpath + "/menge_tagesart.x10")
 
-	w.writeLocationTypes(vdv452, w.Outpath + "/MENGE_ONR_TYP.x10")
-	w.writeOrtTypes(vdv452, w.Outpath + "/MENGE_ORT_TYP.x10")
+	w.writeLocationTypes(vdv452, w.Outpath + "/menge_onr_typ.x10")
+	w.writeOrtTypes(vdv452, w.Outpath + "/menge_ort_typ.x10")
 
-	w.writeVehicleTypes(vdv452, w.Outpath + "/MENGE_FZG_TYP.x10")
-	w.writeVehicles(vdv452, w.Outpath + "/FAHRZEUG.x10")
+	w.writeVehicleTypes(vdv452, w.Outpath + "/menge_fzg_typ.x10")
+	w.writeVehicles(vdv452, w.Outpath + "/fahrzeug.x10")
 
-	w.writeShapes(vdv452, w.Outpath + "/REC_SEL_ZP.x10")
+	w.writeShapes(vdv452, w.Outpath + "/rec_sel_zp.x10")
 
-	w.writeStops(vdv452, w.Outpath + "/REC_ORT.x10")
-	w.writeOpDeps(vdv452, w.Outpath + "/MENGE_BEREICH.x10")
+	w.writeStops(vdv452, w.Outpath + "/rec_ort.x10")
+	w.writeOpDeps(vdv452, w.Outpath + "/menge_bereich.x10")
 
-	w.writeLines(vdv452, w.Outpath + "/REC_LID.x10")
-	w.writeRouteSequences(vdv452, w.Outpath + "/LID_VERLAUF.x10")
-	w.writeJourneys(vdv452, w.Outpath + "/REC_FRT.x10")
-	w.writeJourneyTypes(vdv452, w.Outpath + "/MENGE_FAHRTART.x10")
+	w.writeLines(vdv452, w.Outpath + "/rec_lid.x10")
+	w.writeRouteSequences(vdv452, w.Outpath + "/lid_verlauf.x10")
+	w.writeJourneys(vdv452, w.Outpath + "/rec_frt.x10")
+	w.writeJourneyTypes(vdv452, w.Outpath + "/menge_fahrtart.x10")
 
-	w.writeTimeGroups(vdv452, w.Outpath + "/MENGE_FGR.x10")
-	w.writeTravelTimes(vdv452, w.Outpath + "/SEL_FZT_FELD.x10")
-	w.writeWaitTimes(vdv452, w.Outpath + "/ORT_HZTF.x10")
+	w.writeTimeGroups(vdv452, w.Outpath + "/menge_fgr.x10")
+	w.writeTravelTimes(vdv452, w.Outpath + "/sel_fzt_feld.x10")
+	w.writeWaitTimes(vdv452, w.Outpath + "/ort_hztf.x10")
 
-	w.writeNetwork(vdv452, w.Outpath + "/REC_SEL.x10")
+	w.writeNetwork(vdv452, w.Outpath + "/rec_sel.x10")
 
 	return nil
 }
@@ -68,8 +68,8 @@ func (w *Writer) writeNetwork(vdv452 *vdv452parser.VDV452, path string) error {
 			w.x10.Int(int(opDep))
 			w.x10.Int(int(fromType))
 			w.x10.Int(int(fromPointNo))
-			w.x10.Int(int(toType))
 			w.x10.Int(int(toPointNo))
+			w.x10.Int(int(toType))
 			w.x10.Int(int(meter))
 		}
 	}
@@ -373,8 +373,8 @@ func (w *Writer) writeTravelTimes(vdv452 *vdv452parser.VDV452, path string) erro
 			w.x10.Int(int(gruppe))
 			w.x10.Int(int(fromType))
 			w.x10.Int(int(fromPointNo))
-			w.x10.Int(int(toType))
 			w.x10.Int(int(toPointNo))
+			w.x10.Int(int(toType))
 			w.x10.Int(int(sec))
 		}
 	}
@@ -415,7 +415,7 @@ func (w *Writer) writeJourneys(vdv452 *vdv452parser.VDV452, path string) error {
 }
 
 func (w *Writer) writeRouteSequences(vdv452 *vdv452parser.VDV452, path string) error {
-	w.x10.OpenTable(path, "LID_VERLAUF", []string{"BASIS_VERSION", "LI_LFD_NR", "LI_NR", "STR_LI_VAR", "ONR_TYP_NR", "ORT_NR", "ZNR_NR", "LI_KNOTEN", "PRODUKTIV", "EINSTEIGEVERBOT", "AUSSTEIGEVERBOT", "INNERORTSVERBOT", "BEDARFSHALT"}, []string{"num", "num", "num", "char", "num", "num", "num", "bool", "bool", "bool", "bool", "bool"}, []int{9, 3, 6, 6, 2, 6, 4, 1, 1, 1, 1, 1})
+	w.x10.OpenTable(path, "LID_VERLAUF", []string{"BASIS_VERSION", "LI_LFD_NR", "LI_NR", "STR_LI_VAR", "ONR_TYP_NR", "ORT_NR", "ZNR_NR", "ANR_NR", "EINFANGBEREICH", "LI_KNOTEN", "PRODUKTIV", "EINSTEIGEVERBOT", "AUSSTEIGEVERBOT", "INNERORTSVERBOT", "BEDARFSHALT"}, []string{"num", "num", "num", "char", "num", "num", "num", "num", "num", "num", "num", "num", "num", "num", "num"}, []int{9, 3, 6, 6, 2, 6, 4, 5, 3, 1, 1, 1, 1, 1, 1})
 
 	for _, d := range vdv452.Lines {
 		for _, rs := range d.Sequence {
@@ -428,6 +428,8 @@ func (w *Writer) writeRouteSequences(vdv452 *vdv452parser.VDV452, path string) e
 			w.x10.Int(rs.PointType)
 			w.x10.Int(rs.PointNo)
 			w.x10.Int(rs.DestNo)
+			w.x10.Int(0)
+			w.x10.Int(0)
 			w.x10.Bool(rs.LineNode)
 			w.x10.Bool(rs.Productive)
 			w.x10.Bool(rs.NoBoarding)
