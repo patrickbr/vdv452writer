@@ -47,7 +47,97 @@ func (w *Writer) Write(vdv452 *vdv452parser.VDV452) error {
 	w.writeWaitTimes(vdv452, w.Outpath + "/ort_hztf.x10")
 
 	w.writeNetwork(vdv452, w.Outpath + "/rec_sel.x10")
+	w.writeDestinations(vdv452, w.Outpath + "/rec_znr.x10")
+	w.writeAnouncements(vdv452, w.Outpath + "/rec_anr.x10")
 
+	w.writeCompanies(vdv452, w.Outpath + "/zul_verkehrsbetrieb.x10")
+
+	w.writeOrtsmarken(vdv452, w.Outpath + "/rec_om.x10")
+	w.writeHaltepunkte(vdv452, w.Outpath + "/rec_hp.x10")
+
+	w.writeUeberlaeufer(vdv452, w.Outpath + "/rec_ueb.x10")
+	w.writeUeberlaeuferFahrzeit(vdv452, w.Outpath + "/ueb_fzt.x10")
+
+	return nil
+}
+
+func (w *Writer) writeUeberlaeuferFahrzeit(vdv452 *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "UEB_FZT", []string{"BASIS_VERSION", "BEREICH_NR", "FGR_NR", "ONR_TYP_NR", "ORT_NR", "UEB_ZIEL_TYP", "UEB_ZIEL", "UEB_FAHRZEIT"}, []string{"num", "num", "num", "num", "num", "num", "num", "num"}, []int{9, 3, 9, 2, 6, 2, 6, 6})
+
+	w.x10.CloseTable()
+	return nil
+}
+
+func (w *Writer) writeUeberlaeufer(vdv452 *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "REC_UEB", []string{"BASIS_VERSION", "BEREICH_NR", "ONR_TYP_NR", "ORT_NR", "UEB_ZIEL_TYP", "UEB_ZIEL", "UEB_LAENGE"}, []string{"num", "num", "num", "num", "num", "num", "num"}, []int{9, 3, 2, 6, 2, 6, 6})
+
+	w.x10.CloseTable()
+	return nil
+}
+
+func (w *Writer) writeHaltepunkte(vdv452 *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "REC_HP", []string{"BASIS_VERSION", "ONR_TYP_NR", "ORT_NR", "HALTEPUNKT_NR", "ZUSATZ_INFO"}, []string{"num", "num", "num", "num", "char"}, []int{9, 2, 6, 2, 40})
+
+	for _, s := range vdv452.Stops {
+		if s.Stop_Point_No == 0 {
+			continue
+		}
+		w.x10.Row()
+		w.x10.Int(vdv452.BaseVersion)
+
+		w.x10.Int(int(s.Point_Type))
+		w.x10.Int(int(s.Point_No))
+		w.x10.Int(int(s.Stop_Point_No))
+		w.x10.String(s.Point_Desc)
+	}
+
+	w.x10.CloseTable()
+	return nil
+}
+
+func (w *Writer) writeOrtsmarken(vdv452 *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "REC_OM", []string{"BASIS_VERSION", "ONR_TYP_NR", "ORT_NR", "ORM_KUERZEL", "ORMACODE", "ORM_TEXT"}, []string{"num", "num", "num", "char", "num", "char"}, []int{9, 2, 6, 6, 5, 40})
+
+	w.x10.CloseTable()
+	return nil
+}
+
+func (w *Writer) writeCompanies(vdv452 *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "ZUL_VERKEHRSBETRIEB", []string{"BASIS_VERSION", "UNTERNEHMEN", "ABK_UNTERNEHMEN", "BETRIEBSGEBIET_BEZ"}, []string{"num", "num", "char", "char"}, []int{9, 3, 6, 40})
+
+	for _, u := range vdv452.Companies {
+		w.x10.Row()
+		w.x10.Int(vdv452.BaseVersion)
+		w.x10.Int(int(u.CompanyNo))
+		w.x10.String(u.CompanyAbbr)
+		w.x10.String(u.BusinessAreaDesc)
+	}
+
+	w.x10.CloseTable()
+	return nil
+}
+
+func (w *Writer) writeAnouncements(vdv452 *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "REC_ANR", []string{"BASIS_VERSION", "ANR_NR", "ANR_TEXT"}, []string{"num", "num", "char"}, []int{9, 4, 200})
+
+	w.x10.CloseTable()
+	return nil
+}
+
+func (w *Writer) writeDestinations(vdv452 *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "REC_ZNR", []string{"BASIS_VERSION", "ZNR_NR", "FAHRERKURZTEXT", "SEITENTEXT", "ZNR_TEXT", "ZNR_CODE"}, []string{"num", "num", "char", "char", "char", "char"}, []int{9, 4, 44, 160, 160, 68})
+
+	for _, d := range vdv452.Destinations {
+		w.x10.Row()
+		w.x10.Int(vdv452.BaseVersion)
+		w.x10.Int(int(d.DestNo))
+		w.x10.String(d.DestBriefText)
+		w.x10.String(d.DestSideText)
+		w.x10.String(d.DestFrontText)
+		w.x10.String(d.Code)
+	}
+
+	w.x10.CloseTable()
 	return nil
 }
 
@@ -388,14 +478,14 @@ func (w *Writer) writeJourneys(vdv452 *vdv452parser.VDV452, path string) error {
 
 	for _, j := range vdv452.Journeys {
 		w.x10.Row()
-		w.x10.Int(vdv452.BaseVersion) // TODO: BASIS_VERSION
+		w.x10.Int(vdv452.BaseVersion)
 
 		w.x10.Int(int(j.JourneyNo))
 		w.x10.Int(j.DepartureTime)
 		w.x10.Int(j.LineNo)
 		w.x10.Int(j.DayTypeNo)
 
-		w.x10.Raw("")
+		w.x10.Int(0)
 
 		w.x10.Int(j.JourneyType)
 		w.x10.Int(j.TimingGroupNo)
@@ -404,7 +494,7 @@ func (w *Writer) writeJourneys(vdv452 *vdv452parser.VDV452, path string) error {
 		if j.BlockNo > 0 {
 			w.x10.Int(j.BlockNo)
 		} else {
-			w.x10.Raw("")
+			w.x10.Int(0)
 		}
 		w.x10.Int(j.TrainNo)
 	}
@@ -420,7 +510,7 @@ func (w *Writer) writeRouteSequences(vdv452 *vdv452parser.VDV452, path string) e
 	for _, d := range vdv452.Lines {
 		for _, rs := range d.Sequence {
 			w.x10.Row()
-			w.x10.Int(vdv452.BaseVersion) // TODO: BASIS_VERSION
+			w.x10.Int(vdv452.BaseVersion)
 
 			w.x10.Int(rs.SequenceNo)
 			w.x10.Int(d.LineNo)
@@ -449,13 +539,13 @@ func (w *Writer) writeLines(vdv452 *vdv452parser.VDV452, path string) error {
 
 	for _, d := range vdv452.Lines {
 		w.x10.Row()
-		w.x10.Int(vdv452.BaseVersion) // TODO: BASIS_VERSION
+		w.x10.Int(vdv452.BaseVersion)
 
 		w.x10.Int(int(d.LineNo))
 
 		w.x10.String(d.RouteAbbr)
 
-		w.x10.Int(1) // TODO !!!!!
+		w.x10.Int(d.RouteNo) // TODO !!!!!
 
 		w.x10.Int(int(d.Direction))
 
@@ -467,7 +557,7 @@ func (w *Writer) writeLines(vdv452 *vdv452parser.VDV452, path string) error {
 
 		w.x10.Int(int(d.RouteType))
 
-		w.x10.Raw("")
+		w.x10.Int(0)
 	}
 
 
@@ -480,7 +570,7 @@ func (w *Writer) writeOpDeps(vdv452 *vdv452parser.VDV452, path string) error {
 
 	for _, d := range vdv452.OperatingDepartments {
 		w.x10.Row()
-		w.x10.Int(vdv452.BaseVersion) // TODO: BASIS_VERSION
+		w.x10.Int(vdv452.BaseVersion)
 
 		w.x10.Int(int(d.OpDepNo))
 		w.x10.String(d.OpDepAbbr)
@@ -493,11 +583,11 @@ func (w *Writer) writeOpDeps(vdv452 *vdv452parser.VDV452, path string) error {
 }
 
 func (w *Writer) writeStops(vdv452 *vdv452parser.VDV452, path string) error {
-	w.x10.OpenTable(path, "REC_ORT", []string{"BASIS_VERSION", "ONR_TYP_NR", "ORT_NR", "ORT_NAME", "ORT_REF_ORT", "ORT_REF_ORT_TYP", "ORT_REF_ORT_KUERZEL", "ORT_REF_ORT_NAME", "ORT_POS_LAENGE", "ORT_POS_BREITE", "HST_NR_INTERNATIONAL"}, []string{"num", "num", "num", "char", "num", "num", "char", "char", "num", "num", "char"}, []int{9, 2, 6, 40, 6, 2, 8, 40, 10, 10, 30})
+	w.x10.OpenTable(path, "REC_ORT", []string{"BASIS_VERSION", "ONR_TYP_NR", "ORT_NR", "ORT_NAME", "ORT_REF_ORT", "ORT_REF_ORT_TYP", "ORT_REF_ORT_LANGNR", "ORT_REF_ORT_KUERZEL", "ORT_REF_ORT_NAME", "ZONE_WABE_NR", "ORT_POS_LAENGE", "ORT_POS_BREITE", "HST_NR_INTERNATIONAL"}, []string{"num", "num", "num", "char", "num", "num", "num", "char", "char", "num", "num", "num", "char"}, []int{9, 2, 6, 40, 6, 2, 7, 8, 40, 5, 10, 10, 30})
 
 	for _, s := range vdv452.Stops {
 		w.x10.Row()
-		w.x10.Int(vdv452.BaseVersion) // TODO: BASIS_VERSION
+		w.x10.Int(vdv452.BaseVersion)
 
 		w.x10.Int(int(s.Point_Type))
 		w.x10.Int(int(s.Point_No))
@@ -506,14 +596,18 @@ func (w *Writer) writeStops(vdv452 *vdv452parser.VDV452, path string) error {
 		if s.Stop_No > 0 {
 			w.x10.Int(int(s.Stop_No))
 			w.x10.Int(int(s.Stop_Type))
+			w.x10.Int(0)
 			w.x10.String(s.Stop_Abbr)
 			w.x10.String(s.Stop_Desc)
 		} else {
-			w.x10.Raw("")
-			w.x10.Raw("")
-			w.x10.Raw("")
-			w.x10.Raw("")
+			w.x10.Int(0)
+			w.x10.Int(0)
+			w.x10.Int(0)
+			w.x10.String("")
+			w.x10.String("")
 		}
+
+		w.x10.Int(0)
 
 		grad := int(s.Longitude)
 		minraw := (s.Longitude - float32(grad)) * 60
@@ -538,11 +632,11 @@ func (w *Writer) writePeriod(vdv452 *vdv452parser.VDV452, path string) error {
 	for _, dt := range vdv452.DayTypes {
 		for date, _ := range dt.OperatingDays {
 			w.x10.Row()
-			w.x10.Int(vdv452.BaseVersion) // TODO: BASIS_VERSION
+			w.x10.Int(vdv452.BaseVersion)
 
 			w.x10.Int(int(date))
 
-			w.x10.String("TODO")
+			w.x10.String("")
 
 			w.x10.Int(dt.DayTypeNo)
 		}
@@ -558,11 +652,11 @@ func (w *Writer) writeDayTypes(vdv452 *vdv452parser.VDV452, path string) error {
 
 	for _, dt := range vdv452.DayTypes {
 		w.x10.Row()
-		w.x10.Int(vdv452.BaseVersion) // TODO: BASIS_VERSION
+		w.x10.Int(vdv452.BaseVersion)
 
 		w.x10.Int(int(dt.DayTypeNo))
 
-		w.x10.String("TODO")
+		w.x10.String("")
 	}
 
 
