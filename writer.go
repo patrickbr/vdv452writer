@@ -3,11 +3,10 @@ package vdv452writer
 import (
 	"patrickbrosi.de/x10writer"
 	"patrickbrosi.de/vdv452parser"
+	"patrickbrosi.de/vdv452parser/vdv452"
 	"strconv"
-)
-
-import (
-	// "strings"
+	"sort"
+	"fmt"
 )
 
 type Writer struct {
@@ -58,6 +57,24 @@ func (w *Writer) Write(vdv452 *vdv452parser.VDV452) error {
 	w.writeUeberlaeufer(vdv452, w.Outpath + "/rec_ueb.x10")
 	w.writeUeberlaeuferFahrzeit(vdv452, w.Outpath + "/ueb_fzt.x10")
 
+	w.writeFahrtHaltezeit(vdv452, w.Outpath + "/rec_frt_hzt.x10")
+
+	w.writeBlocks(vdv452, w.Outpath + "/rec_umlauf.x10")
+
+	return nil
+}
+
+func (w *Writer) writeBlocks(vdv452 *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "REC_UMLAUF", []string{"BASIS_VERSION", "TAGESART_NR", "UM_UID", "ANF_ORT", "ANF_ONR_TYP", "END_ORT", "END_ONR_TYP", "FZG_TYP_NR"}, []string{"num", "num", "num", "num", "num", "num", "num", "num"}, []int{9, 3, 8, 6, 2, 6, 2, 3})
+
+	w.x10.CloseTable()
+	return nil
+}
+
+func (w *Writer) writeFahrtHaltezeit(vdv452 *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "REC_FRT_HZT", []string{"BASIS_VERSION", "FRT_FID", "ONR_TYP_NR", "ORT_NR", "FRT_HZT_ZEIT"}, []string{"num", "num", "num", "num", "num"}, []int{9, 10, 2, 6, 6})
+
+	w.x10.CloseTable()
 	return nil
 }
 
@@ -474,7 +491,7 @@ func (w *Writer) writeTravelTimes(vdv452 *vdv452parser.VDV452, path string) erro
 }
 
 func (w *Writer) writeJourneys(vdv452 *vdv452parser.VDV452, path string) error {
-	w.x10.OpenTable(path, "REC_FRT", []string{"BASIS_VERSION", "FRT_FID", "FRT_START", "LI_NR", "TAGESART_NR", "LI_KU_NR", "FAHRTART_NR", "FGR_NR", "STR_LI_VAR", "UM_UID", "ZUGNR"}, []string{"num", "num", "num", "num", "num", "num", "num", "char", "num", "num"}, []int{9, 10, 6, 6, 3, 6, 2, 9, 6, 8, 7})
+	w.x10.OpenTable(path, "REC_FRT", []string{"BASIS_VERSION", "FRT_FID", "FRT_START", "LI_NR", "TAGESART_NR", "LI_KU_NR", "FAHRTART_NR", "FGR_NR", "STR_LI_VAR", "UM_UID", "ZUGNR"}, []string{"num", "num", "num", "num", "num", "num", "num", "char", "num", "num", "num"}, []int{9, 10, 6, 6, 3, 6, 2, 9, 6, 8, 7})
 
 	for _, j := range vdv452.Journeys {
 		w.x10.Row()
@@ -485,7 +502,7 @@ func (w *Writer) writeJourneys(vdv452 *vdv452parser.VDV452, path string) error {
 		w.x10.Int(j.LineNo)
 		w.x10.Int(j.DayTypeNo)
 
-		w.x10.Int(0)
+		w.x10.Int(1)
 
 		w.x10.Int(j.JourneyType)
 		w.x10.Int(j.TimingGroupNo)
@@ -504,13 +521,20 @@ func (w *Writer) writeJourneys(vdv452 *vdv452parser.VDV452, path string) error {
 	return nil
 }
 
-func (w *Writer) writeRouteSequences(vdv452 *vdv452parser.VDV452, path string) error {
-	w.x10.OpenTable(path, "LID_VERLAUF", []string{"BASIS_VERSION", "LI_LFD_NR", "LI_NR", "STR_LI_VAR", "ONR_TYP_NR", "ORT_NR", "ZNR_NR", "ANR_NR", "EINFANGBEREICH", "LI_KNOTEN", "PRODUKTIV", "EINSTEIGEVERBOT", "AUSSTEIGEVERBOT", "INNERORTSVERBOT", "BEDARFSHALT"}, []string{"num", "num", "num", "char", "num", "num", "num", "num", "num", "num", "num", "num", "num", "num", "num"}, []int{9, 3, 6, 6, 2, 6, 4, 5, 3, 1, 1, 1, 1, 1, 1})
+func (w *Writer) writeRouteSequences(feed *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "LID_VERLAUF", []string{"BASIS_VERSION", "LI_LFD_NR", "LI_NR", "STR_LI_VAR", "ONR_TYP_NR", "ORT_NR", "ZNR_NR", "ANR_NR", "EINFANGBEREICH", "LI_KNOTEN", "PRODUKTIV", "EINSTEIGEVERBOT", "AUSSTEIGEVERBOT", "INNERORTSVERBOT", "BEDARFSHALT"}, []string{"num", "num", "num", "char", "num", "num", "num", "num", "num", "num", "num", "num", "num", "num", "num"}, []int{9, 3, 6, 6, 2, 6, 4, 4, 3, 1, 1, 1, 1, 1, 1})
 
-	for _, d := range vdv452.Lines {
+	sorted := make([]*vdv452.Line, 0)
+	for _, d := range feed.Lines {
+		sorted = append(sorted, d)
+	}
+
+	sort.Slice(sorted, func(i, j int) bool { return sorted[i].LineNo < sorted[j].LineNo || (sorted[i].LineNo == sorted[j].LineNo && sorted[i].RouteNo < sorted[j].RouteNo)})
+
+	for _, d := range sorted {
 		for _, rs := range d.Sequence {
 			w.x10.Row()
-			w.x10.Int(vdv452.BaseVersion)
+			w.x10.Int(feed.BaseVersion)
 
 			w.x10.Int(rs.SequenceNo)
 			w.x10.Int(d.LineNo)
@@ -534,13 +558,23 @@ func (w *Writer) writeRouteSequences(vdv452 *vdv452parser.VDV452, path string) e
 	return nil
 }
 
-func (w *Writer) writeLines(vdv452 *vdv452parser.VDV452, path string) error {
-	w.x10.OpenTable(path, "REC_LID", []string{"BASIS_VERSION", "LI_NR", "STR_LI_VAR", "ROUTEN_NR", "LI_RI_NR", "BEREICH_NR", "LI_KUERZEL", "LIDNAME", "ROUTEN_ART", "LINIEN_CODE"}, []string{"num", "num", "char", "num", "num", "num", "char", "char", "num", "num"}, []int{9, 6, 9, 3, 3, 3, 6, 40, 2, 2})
+func (w *Writer) writeLines(feed *vdv452parser.VDV452, path string) error {
+	w.x10.OpenTable(path, "REC_LID", []string{"BASIS_VERSION", "LI_NR", "STR_LI_VAR", "ROUTEN_NR", "LI_RI_NR", "BEREICH_NR", "LI_KUERZEL", "LIDNAME", "ROUTEN_ART", "LINIEN_CODE"}, []string{"num", "num", "char", "num", "num", "num", "char", "char", "num", "num"}, []int{9, 6, 6, 3, 3, 3, 6, 40, 2, 2})
 
-	for _, d := range vdv452.Lines {
+	sorted := make([]*vdv452.Line, 0)
+	for _, d := range feed.Lines {
+		sorted = append(sorted, d)
+	}
+
+	sort.Slice(sorted, func(i, j int) bool { return sorted[i].LineNo < sorted[j].LineNo || (sorted[i].LineNo == sorted[j].LineNo && sorted[i].RouteNo < sorted[j].RouteNo)})
+
+	for _, d := range sorted {
 		w.x10.Row()
-		w.x10.Int(vdv452.BaseVersion)
+		w.x10.Int(feed.BaseVersion)
 
+		if d.LineNo > 9999 {
+			panic(fmt.Errorf("Max value of LI_NR is 9999, see VDV 452 standard (value was %d)", d.LineNo))
+		}
 		w.x10.Int(int(d.LineNo))
 
 		w.x10.String(d.RouteAbbr)
@@ -583,7 +617,7 @@ func (w *Writer) writeOpDeps(vdv452 *vdv452parser.VDV452, path string) error {
 }
 
 func (w *Writer) writeStops(vdv452 *vdv452parser.VDV452, path string) error {
-	w.x10.OpenTable(path, "REC_ORT", []string{"BASIS_VERSION", "ONR_TYP_NR", "ORT_NR", "ORT_NAME", "ORT_REF_ORT", "ORT_REF_ORT_TYP", "ORT_REF_ORT_LANGNR", "ORT_REF_ORT_KUERZEL", "ORT_REF_ORT_NAME", "ZONE_WABE_NR", "ORT_POS_LAENGE", "ORT_POS_BREITE", "HST_NR_INTERNATIONAL"}, []string{"num", "num", "num", "char", "num", "num", "num", "char", "char", "num", "num", "num", "char"}, []int{9, 2, 6, 40, 6, 2, 7, 8, 40, 5, 10, 10, 30})
+	w.x10.OpenTable(path, "REC_ORT", []string{"BASIS_VERSION", "ONR_TYP_NR", "ORT_NR", "ORT_NAME", "ORT_REF_ORT", "ORT_REF_ORT_TYP", "ORT_REF_ORT_LANGNR", "ORT_REF_ORT_KUERZEL", "ORT_REF_ORT_NAME", "ZONE_WABE_NR", "ORT_POS_LAENGE", "ORT_POS_BREITE", "HST_NR_LOKAL", "HST_NR_NATIONAL", "HST_NR_INTERNATIONAL"}, []string{"num", "num", "num", "char", "num", "num", "num", "char", "char", "num", "num", "num", "num", "num", "char"}, []int{9, 2, 6, 40, 6, 2, 7, 8, 40, 5, 10, 10, 9, 9, 30})
 
 	for _, s := range vdv452.Stops {
 		w.x10.Row()
@@ -619,6 +653,9 @@ func (w *Writer) writeStops(vdv452 *vdv452parser.VDV452, path string) error {
 		sec = (minraw - float32(int(minraw))) * 60.0
 		w.x10.Int(grad * 10000000 + int(minraw) * 100000 + int(sec * 1000))
 
+		w.x10.Int(int(s.Point_No))
+		w.x10.Int(0)
+
 		w.x10.String(s.Stop_No_International)
 	}
 
@@ -629,17 +666,30 @@ func (w *Writer) writeStops(vdv452 *vdv452parser.VDV452, path string) error {
 func (w *Writer) writePeriod(vdv452 *vdv452parser.VDV452, path string) error {
 	w.x10.OpenTable(path, "FIRMENKALENDER", []string{"BASIS_VERSION", "BETRIEBSTAG", "BETRIEBSTAG_TEXT", "TAGESART_NR"}, []string{"num", "num", "char", "num"}, []int{9, 8, 40, 3})
 
+	type row struct {
+		date int
+		desc string
+		typeNo int
+	}
+
+	sorted := make([]row, 0)
 	for _, dt := range vdv452.DayTypes {
 		for date, _ := range dt.OperatingDays {
-			w.x10.Row()
-			w.x10.Int(vdv452.BaseVersion)
-
-			w.x10.Int(int(date))
-
-			w.x10.String("")
-
-			w.x10.Int(dt.DayTypeNo)
+			sorted = append(sorted, row{int(date), dt.DayTypeDesc, dt.DayTypeNo})
 		}
+	}
+
+	sort.Slice(sorted, func(i, j int) bool { return sorted[i].date < sorted[j].date})
+
+	for _, r := range sorted {
+		w.x10.Row()
+		w.x10.Int(vdv452.BaseVersion)
+
+		w.x10.Int(r.date)
+
+		w.x10.String(r.desc)
+
+		w.x10.Int(r.typeNo)
 	}
 
 
@@ -656,7 +706,7 @@ func (w *Writer) writeDayTypes(vdv452 *vdv452parser.VDV452, path string) error {
 
 		w.x10.Int(int(dt.DayTypeNo))
 
-		w.x10.String("")
+		w.x10.String(dt.DayTypeDesc)
 	}
 
 
