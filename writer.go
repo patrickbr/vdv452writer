@@ -1,9 +1,9 @@
 package vdv452writer
 
 import (
-	"patrickbrosi.de/x10writer"
-	"patrickbrosi.de/vdv452parser"
-	"patrickbrosi.de/vdv452parser/vdv452"
+	"github.com/patrickbr/x10writer"
+	"github.com/patrickbr/vdv452parser"
+	"github.com/patrickbr/vdv452parser/vdv452"
 	"strconv"
 	"sort"
 	"fmt"

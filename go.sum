@@ -1,3 +1,9 @@
+github.com/patrickbr/vdv452parser v0.0.0-20260113213533-ca2cbd66841e h1:dplVKstr24sjq0XPSI5evqIJnJbprWsNzFwrl6aGFcc=
+github.com/patrickbr/vdv452parser v0.0.0-20260113213533-ca2cbd66841e/go.mod h1:nzxiP92olfgRgVn/hR1fjutfH5RPgPCPWNTzJBfFDKM=
+github.com/patrickbr/x10parser v0.0.0-20260113212728-b136318b0811 h1:TmhecJAGjSeDsvCuWb4w22EH87sw9asi3PGuDvv87lI=
+github.com/patrickbr/x10parser v0.0.0-20260113212728-b136318b0811/go.mod h1:YJ75DcYFjsnoU5LYi5b8SnCplAT03MjowuL1HngPuXQ=
+github.com/patrickbr/x10writer v0.0.0-20260113213209-ba8e1a909750 h1:YOznQ2nEu+oCF8T1+ineVaIAPyR2YRWpUW04ZTDyIZU=
+github.com/patrickbr/x10writer v0.0.0-20260113213209-ba8e1a909750/go.mod h1:HtQL+UJA+PrgwIh/5qaZWW5TPPVh/0oSPL33mfGil7o=
 github.com/pebbe/go-proj-4 v5.0.0+incompatible h1:Xp30wed+UXAu4a34osjr6j19lcBIGuLcDMfJ+P41L1c=
 github.com/pebbe/go-proj-4 v5.0.0+incompatible/go.mod h1:hZx0uKWrmCNuR12ePikPWk9ZyzD3T5gnO9zAvGMmaUo=
 golang.org/x/text v0.21.0 h1:zyQAAkrwaneQ066sspRyJaG9VNi/YJ1NfzcGB3hZ/qo=

@@ -1,20 +1,14 @@
-module patrickbrosi.de/vdv452writer
-
-replace patrickbrosi.de/vdv452parser => ../vdv452parser
-
-replace patrickbrosi.de/x10parser => ../x10parser
-
-replace patrickbrosi.de/x10writer => ../x10writer
+module github.com/patrickbr/vdv452writer
 
 go 1.23.3
 
 require (
-	patrickbrosi.de/vdv452parser v0.0.0-00010101000000-000000000000
-	patrickbrosi.de/x10writer v0.0.0-00010101000000-000000000000
+	github.com/patrickbr/vdv452parser v0.0.0-20260113213533-ca2cbd66841e
+	github.com/patrickbr/x10writer v0.0.0-20260113213209-ba8e1a909750
 )
 
 require (
+	github.com/patrickbr/x10parser v0.0.0-20260113212728-b136318b0811 // indirect
 	github.com/pebbe/go-proj-4 v5.0.0+incompatible // indirect
 	golang.org/x/text v0.21.0 // indirect
-	patrickbrosi.de/x10parser v0.0.0-00010101000000-000000000000 // indirect
 )
