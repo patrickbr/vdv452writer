@@ -1,6 +1,6 @@
 module github.com/patrickbr/vdv452writer
 
-go 1.23.3
+go 1.23
 
 require (
 	github.com/patrickbr/vdv452parser v0.0.0-20260113213533-ca2cbd66841e
